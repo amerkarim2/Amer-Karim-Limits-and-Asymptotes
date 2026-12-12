@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Limits and Asymptotes</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Limits and Asymptotes</h1>
+  <p>نهاية دالة كسرية عند نقطة، والفرق بين القيمة والفتحة والقطب، والنهاية عند اللانهاية، والخطوط التقاربية</p>
+</header>
+<main>
+
+<section>
+  <h2>1) النهاية عند نقطة</h2>
+  <div class="grid">
+    <div><label for="p1">البسط</label><input id="p1" value="x^2-1"></div>
+    <div><label for="q1">المقام</label><input id="q1" value="x-1"></div>
+    <div><label for="x1">النقطة x</label><input id="x1" value="1"></div>
+  </div>
+  <button onclick="runLimit()">احسب</button>
+  <div id="limout"></div>
+  <p class="hint">لو البسط والمقام الاتنين صفر عند النقطة، العامل المشترك بيتشال والنهاية موجودة (فتحة)، ولو المقام بس صفر تبقى قطب.</p>
+</section>
+
+<section>
+  <h2>2) النهاية عند اللانهاية</h2>
+  <div class="grid">
+    <div><label for="p2">البسط</label><input id="p2" value="2x^2+3"></div>
+    <div><label for="q2">المقام</label><input id="q2" value="x^2-1"></div>
+  </div>
+  <button onclick="runInf()">احسب</button>
+  <div id="infout"></div>
+  <p class="hint">لو درجة البسط أقل من المقام النهاية صفر، ولو متساويين النهاية نسبة المعاملين الرائدين، ولو البسط أعلى بدرجة واحدة فيه خط مائل.</p>
+</section>
+
+<section>
+  <h2>3) الخطوط التقاربية الرأسية والفتحات</h2>
+  <div class="grid">
+    <div><label for="p3">البسط</label><input id="p3" value="1"></div>
+    <div><label for="q3">المقام</label><input id="q3" value="x^2-1"></div>
+  </div>
+  <button onclick="runAsym()">احسب</button>
+  <div id="asymout"></div>
+  <p class="hint">جذور المقام هي المرشحين: لو البسط مش صفر عندها يبقى خط تقاربي رأسي، ولو الاتنين صفر يبقى فتحة مش خط.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Limits and Asymptotes. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function txt(id){return document.getElementById(id).value;}
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function f(x){
+  if(!isFinite(x)) return '—';
+  var r=Math.round(x*1e6)/1e6;
+  return String(r);
+}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function kindWord(k){
+  if(k==='value') return 'قيمة عادية';
+  if(k==='removable') return 'فتحة (النهاية موجودة بعد اختصار العامل)';
+  if(k==='pole') return 'قطب (النهاية غير موجودة)';
+  return 'غير محدد بالطريقة دي';
+}
+function runLimit(){
+  try{
+    var r=LimitsAsymptotes.limitAt(LimitsAsymptotes.parsePoly(txt('p1')),LimitsAsymptotes.parsePoly(txt('q1')),num('x1'));
+    document.getElementById('limout').innerHTML='<table>'+
+      row('نوع النقطة',kindWord(r.kind))+
+      row('قيمة النهاية',r.value===null?'غير موجودة':f(r.value))+
+      row('البسط عند النقطة',f(r.numerator))+
+      row('المقام عند النقطة',f(r.denominator))+
+      '</table>';
+  }catch(e){fail('limout',e);}
+}
+function runInf(){
+  try{
+    var r=LimitsAsymptotes.atInfinity(LimitsAsymptotes.parsePoly(txt('p2')),LimitsAsymptotes.parsePoly(txt('q2')));
+    var word=r.kind==='horizontal'?'خط أفقي':(r.kind==='oblique'?'خط مائل':(r.kind==='none'?'مفيش خط تقاربي':'—'));
+    var html='<table>'+
+      row('درجة البسط',String(r.degrees[0]))+
+      row('درجة المقام',String(r.degrees[1]))+
+      row('الحالة',word);
+    if(r.kind==='horizontal') html+=row('النهاية عند اللانهاية',f(r.value));
+    if(r.kind==='oblique') html+=row('ميل الخط المائل',f(r.slope));
+    document.getElementById('infout').innerHTML=html+'</table>';
+  }catch(e){fail('infout',e);}
+}
+function runAsym(){
+  try{
+    var pts=LimitsAsymptotes.verticalAsymptotes(LimitsAsymptotes.parsePoly(txt('p3')),LimitsAsymptotes.parsePoly(txt('q3')));
+    if(pts.length===0){document.getElementById('asymout').innerHTML='<p class="hint">مفيش جذور حقيقية للمقام، فمفيش خطوط تقاربية رأسية.</p>';return;}
+    var html='<table><tr><th>x</th><th>النوع</th><th>قيمة النهاية</th></tr>';
+    for(var i=0;i<pts.length;i++){
+      html+='<tr><td class="num">'+f(pts[i].x)+'</td><td>'+(pts[i].kind==='asymptote'?'خط تقاربي رأسي':(pts[i].kind==='hole'?'فتحة':'غير محدد'))+'</td><td class="num">'+(pts[i].value===undefined||pts[i].value===null?'—':f(pts[i].value))+'</td></tr>';
+    }
+    document.getElementById('asymout').innerHTML=html+'</table>';
+  }catch(e){fail('asymout',e);}
+}
+</script>
+</html>
